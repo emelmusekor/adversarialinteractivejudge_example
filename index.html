@@ -5,900 +5,635 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>고양이는 어느 상자에 숨었을까?</title>
   <style>
-    :root{
-      --cream:#fff7d6;
-      --pink:#ffe9f2;
-      --sky:#dcf7ff;
-      --ink:#2f2d35;
-      --soft:#6a6170;
-      --card:#ffffff;
-      --line:#f1d28d;
-      --box:#ffd166;
-      --box-dark:#db8f22;
-      --pick:#77ddf7;
-      --pick-dark:#259cc2;
-      --out:#ddd7cc;
-      --out-dark:#b8ae9f;
-      --good:#9ef5b2;
-      --bad:#ffb3b3;
-      --shadow:0 16px 34px rgba(95,64,25,.16);
+    :root {
+      --bg: #fff8df;
+      --panel: #fffdf5;
+      --ink: #2a241b;
+      --muted: #6f6657;
+      --line: #e6d6a9;
+      --box: #ffd66b;
+      --box-edge: #bd7b12;
+      --box-active: #ffb84d;
+      --box-selected: #ff8f3f;
+      --box-out: #d8d1c1;
+      --success: #2f8f5b;
+      --danger: #c65b4a;
+      --shadow: 0 10px 24px rgba(93, 68, 20, 0.16);
     }
 
-    *{box-sizing:border-box}
-    html,body{margin:0;min-height:100%}
-    body{
-      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-      color:var(--ink);
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background:
-        radial-gradient(circle at 12% 8%, rgba(255,255,255,.9) 0 115px, transparent 116px),
-        radial-gradient(circle at 86% 14%, rgba(255,255,255,.55) 0 135px, transparent 136px),
-        linear-gradient(135deg,var(--cream),var(--pink) 70%,var(--sky));
-      padding:14px;
-      overflow-x:hidden;
+        radial-gradient(circle at top left, rgba(255, 215, 95, .35), transparent 32rem),
+        radial-gradient(circle at bottom right, rgba(255, 160, 93, .25), transparent 28rem),
+        var(--bg);
+      color: var(--ink);
     }
 
-    .app{max-width:1060px;margin:0 auto}
-    .hero{
-      display:grid;
-      grid-template-columns:auto 1fr;
-      gap:16px;
-      align-items:center;
-      background:rgba(255,255,255,.78);
-      border:4px solid rgba(255,255,255,.94);
-      border-radius:34px;
-      box-shadow:var(--shadow);
-      padding:18px;
-      margin-bottom:14px;
-    }
-    .catBubble{
-      width:100px;height:100px;border-radius:30px;
-      display:grid;place-items:center;
-      font-size:66px;
-      background:linear-gradient(180deg,#fff,#ffe7a7);
-      border:5px solid #f6c15b;
-      box-shadow:0 8px 0 rgba(221,141,34,.24);
-      user-select:none;
-    }
-    h1{
-      margin:0 0 8px;
-      font-size:clamp(30px,5.4vw,56px);
-      line-height:1.02;
-      letter-spacing:-.055em;
-    }
-    .subtitle{
-      margin:0;
-      font-size:clamp(18px,2.8vw,27px);
-      line-height:1.34;
-      font-weight:850;
-      color:#554d5b;
-      letter-spacing:-.025em;
+    .wrap {
+      width: min(1100px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 24px 0 36px;
     }
 
-    .game{
-      display:grid;
-      grid-template-columns:1.12fr .88fr;
-      gap:14px;
+    header {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
     }
 
-    .panel{
-      background:rgba(255,255,255,.84);
-      border:4px solid rgba(255,255,255,.96);
-      border-radius:30px;
-      box-shadow:var(--shadow);
-      padding:16px;
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 4.3rem);
+      line-height: 1.05;
+      letter-spacing: -0.04em;
     }
 
-    .status{
-      display:grid;
-      grid-template-columns:repeat(3,1fr);
-      gap:10px;
-      margin-bottom:14px;
-    }
-    .pill{
-      min-height:76px;
-      border-radius:23px;
-      padding:10px;
-      background:#fff7e2;
-      border:4px solid #f3d288;
-      text-align:center;
-      display:grid;
-      align-content:center;
-      gap:2px;
-    }
-    .pill .num{
-      font-size:32px;
-      line-height:1;
-      font-weight:1000;
-    }
-    .pill .lab{
-      font-size:15px;
-      line-height:1.2;
-      color:#685c49;
-      font-weight:900;
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 2.2vw, 1.35rem);
+      font-weight: 700;
     }
 
-    .boxes{
-      display:grid;
-      grid-template-columns:repeat(4,1fr);
-      gap:13px;
-      margin:8px 0 14px;
+    .screen {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 18px;
+      align-items: start;
     }
 
-    .box{
-      position:relative;
-      aspect-ratio:1/1;
-      border:0;
-      border-radius:25px;
-      background:linear-gradient(180deg,#ffe08a,var(--box));
-      box-shadow:0 10px 0 var(--box-dark),0 15px 22px rgba(0,0,0,.13);
-      cursor:pointer;
-      display:grid;
-      place-items:center;
-      font-size:clamp(30px,5.3vw,52px);
-      font-weight:1000;
-      color:#673e0c;
-      user-select:none;
-      transition:.12s transform,.12s box-shadow,.12s filter;
-      overflow:hidden;
-    }
-    .box:before{
-      content:"";
-      position:absolute;
-      left:13%;
-      right:13%;
-      top:14%;
-      height:13%;
-      background:rgba(255,255,255,.38);
-      border-radius:999px;
-    }
-    .box:not(.disabled):hover{transform:translateY(-3px)}
-    .box:not(.disabled):active{
-      transform:translateY(5px);
-      box-shadow:0 4px 0 var(--box-dark),0 9px 14px rgba(0,0,0,.15);
-    }
-    .box.selected{
-      background:linear-gradient(180deg,#abf0ff,var(--pick));
-      box-shadow:0 10px 0 var(--pick-dark),0 15px 22px rgba(0,0,0,.13);
-      color:#06475c;
-    }
-    .box.out{
-      background:linear-gradient(180deg,#efeae2,var(--out));
-      box-shadow:0 8px 0 var(--out-dark);
-      color:#9a9184;
-      filter:saturate(.42);
-      cursor:not-allowed;
-    }
-    .box.guessable{
-      outline:5px solid rgba(255,112,166,.34);
-      outline-offset:2px;
-    }
-    .box.wrongGuess{
-      background:linear-gradient(180deg,#ffd2d2,#ff9f9f);
-      box-shadow:0 8px 0 #cb6060;
-      color:#6a1111;
-    }
-    .box.catHere{
-      background:linear-gradient(180deg,#d7ffd8,#77e28a);
-      box-shadow:0 10px 0 #32a84d,0 15px 22px rgba(0,0,0,.13);
-      color:#114b1c;
-    }
-    .box .n{position:relative;z-index:1}
-    .box .emoji{
-      position:absolute;
-      right:8%;
-      bottom:5%;
-      font-size:.52em;
-      z-index:1;
-    }
-    .box.catHere .emoji{
-      font-size:.78em;
-      right:5%;
-      bottom:2%;
+    .card {
+      background: rgba(255, 253, 245, .94);
+      border: 2px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 18px;
     }
 
-    .controls{
-      display:grid;
-      grid-template-columns:1fr auto;
-      gap:10px;
-    }
-    button{
-      font-family:inherit;
-    }
-    .ask,.reset,.hint,.start{
-      border:0;
-      border-radius:23px;
-      font-size:20px;
-      font-weight:1000;
-      padding:17px 18px;
-      cursor:pointer;
-      transition:.12s transform,.12s box-shadow,.12s filter;
-    }
-    .ask{
-      min-height:64px;
-      background:#ff70a6;
-      color:#fff;
-      box-shadow:0 8px 0 #c94578;
-    }
-    .ask:disabled{
-      background:#d3cbd3;
-      color:#7f7780;
-      box-shadow:0 6px 0 #aaa1aa;
-      cursor:not-allowed;
-      filter:saturate(.5);
-    }
-    .reset{
-      background:#fff;
-      color:#5f5768;
-      border:4px solid #ded1e7;
-      box-shadow:0 7px 0 #c1b2cd;
-    }
-    .hint,.start{
-      width:100%;
-      margin-top:10px;
-      background:#ffe66d;
-      color:#5b4700;
-      border:4px solid #f5cf49;
-      box-shadow:0 7px 0 #d2af29;
-    }
-    .start{
-      background:#6c63ff;
-      color:white;
-      border-color:#5850db;
-      box-shadow:0 7px 0 #4139b9;
-    }
-    button:not(:disabled):active{
-      transform:translateY(5px);
-      box-shadow:0 3px 0 rgba(0,0,0,.22);
+    .setup-title,
+    .play-title {
+      margin: 0 0 12px;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
     }
 
-    .speech{
-      position:relative;
-      min-height:178px;
-      display:grid;
-      align-content:center;
-      gap:10px;
-      background:#fff;
-      border:5px solid #ffe09c;
-      border-radius:30px;
-      padding:18px;
-      margin-bottom:13px;
-    }
-    .speech:before{
-      content:"";
-      position:absolute;
-      left:28px;
-      top:-18px;
-      width:32px;height:32px;
-      background:#fff;
-      border-left:5px solid #ffe09c;
-      border-top:5px solid #ffe09c;
-      transform:rotate(45deg);
-    }
-    .big{
-      font-size:clamp(24px,3.4vw,36px);
-      font-weight:1000;
-      line-height:1.15;
-      letter-spacing:-.035em;
-    }
-    .small{
-      font-size:20px;
-      font-weight:800;
-      line-height:1.38;
-      color:#5e5663;
-      letter-spacing:-.015em;
+    label {
+      display: block;
+      font-size: 1.05rem;
+      font-weight: 900;
+      margin-bottom: 8px;
     }
 
-    .split{
-      background:#f7fbff;
-      border:4px solid #d8efff;
-      border-radius:25px;
-      padding:14px;
-      margin-bottom:12px;
-    }
-    .split h2{
-      margin:0 0 10px;
-      font-size:20px;
-      line-height:1.2;
-      letter-spacing:-.02em;
-    }
-    .barLine{
-      display:grid;
-      grid-template-columns:76px 1fr 44px;
-      gap:8px;
-      align-items:center;
-      font-size:18px;
-      font-weight:1000;
-      margin:8px 0;
-    }
-    .track{
-      height:26px;
-      background:#e8edf2;
-      border:2px solid #d9e3eb;
-      border-radius:999px;
-      overflow:hidden;
-    }
-    .fill{
-      height:100%;
-      width:0%;
-      background:#8ecae6;
-      border-radius:999px;
-      transition:.2s width;
-    }
-    .fill.no{background:#ffb4a2}
-    .stamp{
-      margin-top:10px;
-      border-radius:20px;
-      padding:12px;
-      font-size:19px;
-      line-height:1.3;
-      text-align:center;
-      font-weight:1000;
-      background:#fff3bf;
-      border:4px solid #ffd43b;
-      color:#604600;
-    }
-    .stamp.good{
-      background:#d8f8df;
-      border-color:#8ce99a;
-      color:#145a25;
-    }
-    .stamp.bad{
-      background:#ffe3e3;
-      border-color:#ffa8a8;
-      color:#751919;
-    }
-    .stamp.info{
-      background:#e7f5ff;
-      border-color:#a5d8ff;
-      color:#174a69;
+    .number-row {
+      display: grid;
+      grid-template-columns: 48px 1fr 48px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
     }
 
-    .path{
-      background:#fff8ea;
-      border:4px solid #f2d499;
-      border-radius:25px;
-      padding:14px;
-      color:#514856;
-    }
-    .pathTitle{
-      font-size:19px;
-      font-weight:1000;
-      margin-bottom:10px;
-    }
-    .steps{
-      display:grid;
-      grid-template-columns:repeat(4,1fr);
-      gap:8px;
-    }
-    .step{
-      min-height:52px;
-      border-radius:18px;
-      background:#fff;
-      border:3px solid #edd29a;
-      display:grid;
-      place-items:center;
-      text-align:center;
-      font-size:18px;
-      line-height:1.1;
-      font-weight:1000;
-      color:#5e4a19;
-      padding:6px;
-    }
-    .step.on{
-      background:#d8f8df;
-      border-color:#8ce99a;
-      color:#145a25;
+    input[type="number"] {
+      width: 100%;
+      height: 52px;
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 1.35rem;
+      font-weight: 900;
+      text-align: center;
+      outline: none;
     }
 
-    details.teacher{
-      margin-top:12px;
-      background:rgba(255,255,255,.62);
-      border:2px dashed #d2b777;
-      border-radius:20px;
-      padding:11px 13px;
-      font-size:15px;
-      line-height:1.45;
-      color:#5f5664;
-    }
-    details.teacher summary{
-      cursor:pointer;
-      font-weight:1000;
-      font-size:16px;
-      color:#4d4653;
+    input[type="number"]:focus {
+      border-color: var(--box-edge);
+      box-shadow: 0 0 0 4px rgba(255, 184, 77, .25);
     }
 
-    .overlay{
-      position:fixed;
-      inset:0;
-      z-index:20;
-      background:rgba(73,51,31,.4);
-      backdrop-filter:blur(4px);
-      display:grid;
-      place-items:center;
-      padding:20px;
-    }
-    .modal{
-      max-width:620px;
-      background:#fff;
-      border:6px solid #ffe09c;
-      border-radius:34px;
-      box-shadow:0 30px 70px rgba(0,0,0,.28);
-      padding:26px;
-      text-align:center;
-    }
-    .modalEmoji{
-      font-size:86px;
-      line-height:1;
-      margin-bottom:8px;
-    }
-    .modal h2{
-      margin:0 0 12px;
-      font-size:clamp(32px,5.4vw,52px);
-      line-height:1.03;
-      letter-spacing:-.05em;
-    }
-    .modal p{
-      margin:8px 0;
-      font-size:22px;
-      font-weight:820;
-      line-height:1.35;
-      color:#514b56;
-    }
-    .hide{display:none!important}
-
-    .confetti{
-      position:fixed;
-      inset:0;
-      z-index:30;
-      pointer-events:none;
-      overflow:hidden;
-    }
-    .piece{
-      position:absolute;
-      top:-30px;
-      font-size:28px;
-      animation:fall 1150ms linear forwards;
-    }
-    @keyframes fall{
-      to{transform:translateY(110vh) rotate(360deg);opacity:.9}
+    button {
+      border: 0;
+      border-radius: 16px;
+      background: var(--ink);
+      color: white;
+      min-height: 48px;
+      padding: 10px 16px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, .18);
+      transform: translateY(0);
     }
 
-    @media(max-width:850px){
-      body{padding:10px}
-      .hero{grid-template-columns:1fr;text-align:center;padding:16px}
-      .catBubble{margin:0 auto;width:88px;height:88px;font-size:58px}
-      .game{grid-template-columns:1fr}
-      .status{gap:7px}
-      .pill{min-height:64px;border-width:3px;padding:7px 4px}
-      .pill .num{font-size:26px}
-      .pill .lab{font-size:13px}
-      .boxes{gap:9px}
-      .box{border-radius:19px}
-      .controls{grid-template-columns:1fr}
-      .ask,.reset,.hint{font-size:19px}
-      .steps{grid-template-columns:repeat(2,1fr)}
+    button:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, .18);
+    }
+
+    button:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .small-button {
+      min-height: 48px;
+      padding: 0;
+      font-size: 1.6rem;
+      background: #70502a;
+    }
+
+    .main-button {
+      width: 100%;
+      background: #d86c28;
+      margin-top: 8px;
+    }
+
+    .ghost-button {
+      background: #f4ead0;
+      color: var(--ink);
+      box-shadow: 0 5px 0 rgba(118, 86, 28, .16);
+    }
+
+    .guide {
+      background: #fff2bf;
+      border: 2px dashed #e3b544;
+      border-radius: 18px;
+      padding: 12px;
+      font-size: 1.1rem;
+      font-weight: 900;
+      line-height: 1.45;
+      margin: 10px 0 12px;
+    }
+
+    .steps {
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+
+    .steps li {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-weight: 800;
+      color: #3a3125;
+    }
+
+    .status-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: #fff3ca;
+      border: 1px solid #e4c66d;
+      color: #4d3917;
+      font-weight: 900;
+    }
+
+    .prompt {
+      min-height: 86px;
+      display: grid;
+      align-content: center;
+      border-radius: 20px;
+      padding: 16px;
+      background: #fff;
+      border: 2px solid var(--line);
+      font-size: clamp(1.15rem, 2.8vw, 1.7rem);
+      font-weight: 950;
+      line-height: 1.25;
+      margin-bottom: 12px;
+    }
+
+    .prompt .sub {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: .95rem;
+      font-weight: 800;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .controls.single {
+      grid-template-columns: 1fr;
+    }
+
+    .board-card {
+      min-height: 560px;
+    }
+
+    .boxes {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+      gap: 12px;
+    }
+
+    .box {
+      position: relative;
+      min-height: 76px;
+      border-radius: 18px;
+      border: 3px solid var(--box-edge);
+      background: linear-gradient(180deg, #ffe58d, var(--box));
+      color: #5a3704;
+      font-size: 1.15rem;
+      font-weight: 950;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 6px 0 #a9690e, 0 9px 14px rgba(0,0,0,.08);
+      transition: transform .08s ease, filter .12s ease, opacity .12s ease;
+    }
+
+    .box::before {
+      content: "";
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      top: 11px;
+      border-top: 3px solid rgba(139, 84, 9, .35);
+    }
+
+    .box:hover:not(.out) {
+      filter: brightness(1.03);
+    }
+
+    .box.selected {
+      background: linear-gradient(180deg, #ffc07a, var(--box-selected));
+      border-color: #a94a0d;
+      transform: translateY(-2px);
+    }
+
+    .box.out {
+      background: #d9d1c0;
+      border-color: #b7ac99;
+      color: #8a8172;
+      box-shadow: none;
+      cursor: default;
+      opacity: .58;
+    }
+
+    .box.answer {
+      background: linear-gradient(180deg, #9ee8b5, #55c77c);
+      border-color: #247e46;
+      color: #113f24;
+      box-shadow: 0 6px 0 #1e6b3b, 0 9px 14px rgba(0,0,0,.08);
+    }
+
+    .box.wrong {
+      background: linear-gradient(180deg, #ffc2b8, #ef7668);
+      border-color: #a63c30;
+      color: #601d16;
+      box-shadow: 0 6px 0 #8a3329, 0 9px 14px rgba(0,0,0,.08);
+    }
+
+    .cat-mark {
+      position: absolute;
+      right: 6px;
+      bottom: 3px;
+      font-size: 1.45rem;
+    }
+
+    .footer-note {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: .95rem;
+      font-weight: 700;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 820px) {
+      .screen { grid-template-columns: 1fr; }
+      .board-card { min-height: 420px; }
+      .boxes { grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); }
+      .box { min-height: 68px; border-radius: 16px; }
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header class="hero">
-      <div class="catBubble" aria-hidden="true">🐱</div>
-      <div>
-        <h1>고양이는 어느 상자에 숨었을까?</h1>
-        <p class="subtitle">세 번 물어본 뒤, 마지막에 상자 하나를 콕 찍어요.</p>
-      </div>
+  <div class="wrap">
+    <header>
+      <h1>고양이는 어느 상자에 숨었을까?</h1>
+      <p class="subtitle">상자를 눌러 물어보고, 마지막에 하나를 골라요.</p>
     </header>
 
-    <main class="game" aria-live="polite">
-      <section class="panel">
-        <div class="status">
-          <div class="pill">
-            <div class="num" id="turns">3</div>
-            <div class="lab">물을 수 있어요</div>
+    <main class="screen">
+      <section class="card" aria-label="게임 설정과 진행">
+        <div id="setupArea">
+          <h2 class="setup-title">상자 수 정하기</h2>
+          <label for="boxCount">상자 수</label>
+          <div class="number-row">
+            <button class="small-button" id="minusBtn" type="button" aria-label="상자 수 줄이기">−</button>
+            <input id="boxCount" type="number" min="8" step="1" value="8" inputmode="numeric" />
+            <button class="small-button" id="plusBtn" type="button" aria-label="상자 수 늘리기">＋</button>
           </div>
-          <div class="pill">
-            <div class="num" id="remain">8</div>
-            <div class="lab">남은 상자</div>
-          </div>
-          <div class="pill">
-            <div class="num" id="picked">0</div>
-            <div class="lab" id="pickedLab">고른 상자</div>
-          </div>
+          <div class="guide" id="startGuide">상자 8개: 3번 물어보고 마지막에 하나를 찍어요.</div>
+          <button class="main-button" id="startBtn" type="button">시작하기</button>
+          <ul class="steps">
+            <li>1. 상자를 몇 개 눌러요.</li>
+            <li>2. “여기 있나요?”를 눌러요.</li>
+            <li>3. 마지막에는 상자 하나만 골라요.</li>
+          </ul>
         </div>
 
-        <div class="boxes" id="boxes" aria-label="상자 8개"></div>
-
-        <div class="controls">
-          <button class="ask" id="askBtn" disabled>이 상자들 안에 있니?</button>
-          <button class="reset" id="resetBtn">처음부터</button>
+        <div id="playArea" class="hidden">
+          <h2 class="play-title">찾기 놀이</h2>
+          <div class="status-row">
+            <span class="pill" id="questionPill">질문 0/3</span>
+            <span class="pill" id="remainPill">남은 상자 8개</span>
+          </div>
+          <div class="prompt" id="messageBox">
+            상자를 눌러 고르고 물어보세요.
+            <span class="sub">고른 상자는 주황색으로 보여요.</span>
+          </div>
+          <div class="controls" id="askControls">
+            <button id="askBtn" type="button" disabled>여기 있나요?</button>
+            <button class="ghost-button" id="clearBtn" type="button">다시 고르기</button>
+          </div>
+          <div class="controls single hidden" id="guessControls">
+            <button id="guessBtn" type="button" disabled>이 상자로 정하기</button>
+          </div>
+          <button class="main-button hidden" id="againBtn" type="button">다시 하기</button>
+          <p class="footer-note" id="footerNote">회색 상자는 이제 고르지 않아요.</p>
         </div>
-        <button class="hint" id="hintBtn">반반 힌트</button>
       </section>
 
-      <aside class="panel">
-        <section class="speech">
-          <div class="big" id="bigMsg">상자를 골라 물어보세요.</div>
-          <div class="small" id="smallMsg">처음에는 8개 중 4개를 고르면 좋아요.</div>
-        </section>
-
-        <section class="split" id="splitPanel">
-          <h2>지금 물어보면?</h2>
-          <div class="barLine">
-            <span>안에 있어</span>
-            <div class="track"><div class="fill" id="yesBar"></div></div>
-            <span id="yesNum">0</span>
-          </div>
-          <div class="barLine">
-            <span>거기 없어</span>
-            <div class="track"><div class="fill no" id="noBar"></div></div>
-            <span id="noNum">8</span>
-          </div>
-          <div class="stamp" id="stamp">고양이는 많이 남는 쪽으로 숨어요.</div>
-        </section>
-
-        <section class="path">
-          <div class="pathTitle">좋은 길</div>
-          <div class="steps">
-            <div class="step" id="step8">8개</div>
-            <div class="step" id="step4">4개</div>
-            <div class="step" id="step2">2개</div>
-            <div class="step" id="step1">1개</div>
-          </div>
-        </section>
-
-        <details class="teacher">
-          <summary>교사용 설명</summary>
-          <p>이 활동은 적대적 인터랙티브 저지를 초등 저학년용 놀이로 단순화한 것입니다. 저지는 고양이 위치를 처음부터 정하지 않습니다. 질문마다 가능한 위치 중 더 많이 남는 쪽을 답으로 고릅니다. 마지막에는 반드시 학생이 상자를 하나 찍습니다. 남은 위치가 1개면 성공이고, 2개 이상이면 저지는 학생이 찍지 않은 다른 남은 상자를 실제 위치로 선택할 수 있습니다.</p>
-        </details>
-      </aside>
+      <section class="card board-card" aria-label="상자판">
+        <div class="boxes" id="boxes"></div>
+      </section>
     </main>
   </div>
 
-  <div class="overlay" id="startOverlay">
-    <div class="modal">
-      <div class="modalEmoji">🐱📦</div>
-      <h2>고양이 상자 찾기</h2>
-      <p>상자 8개가 있어요.</p>
-      <p>세 번만 물어볼 수 있어요.</p>
-      <p>마지막에는 상자 하나를 콕 찍어야 해요.</p>
-      <button class="start" id="startBtn">시작하기</button>
-    </div>
-  </div>
-
-  <div class="confetti" id="confetti"></div>
-
   <script>
-    const TOTAL = 8;
-    const MAX_TURNS = 3;
+    const els = {
+      setupArea: document.getElementById('setupArea'),
+      playArea: document.getElementById('playArea'),
+      boxCount: document.getElementById('boxCount'),
+      minusBtn: document.getElementById('minusBtn'),
+      plusBtn: document.getElementById('plusBtn'),
+      startGuide: document.getElementById('startGuide'),
+      startBtn: document.getElementById('startBtn'),
+      questionPill: document.getElementById('questionPill'),
+      remainPill: document.getElementById('remainPill'),
+      messageBox: document.getElementById('messageBox'),
+      askControls: document.getElementById('askControls'),
+      guessControls: document.getElementById('guessControls'),
+      askBtn: document.getElementById('askBtn'),
+      clearBtn: document.getElementById('clearBtn'),
+      guessBtn: document.getElementById('guessBtn'),
+      againBtn: document.getElementById('againBtn'),
+      boxes: document.getElementById('boxes'),
+      footerNote: document.getElementById('footerNote'),
+    };
 
-    let candidates;
-    let selected;
-    let turnsLeft;
-    let phase;
-    let finalCat;
-    let finalGuess;
+    let state = makeInitialState(8);
 
-    const boxesEl = document.getElementById('boxes');
-    const turnsEl = document.getElementById('turns');
-    const remainEl = document.getElementById('remain');
-    const pickedEl = document.getElementById('picked');
-    const pickedLab = document.getElementById('pickedLab');
-    const askBtn = document.getElementById('askBtn');
-    const resetBtn = document.getElementById('resetBtn');
-    const hintBtn = document.getElementById('hintBtn');
-    const bigMsg = document.getElementById('bigMsg');
-    const smallMsg = document.getElementById('smallMsg');
-    const yesBar = document.getElementById('yesBar');
-    const noBar = document.getElementById('noBar');
-    const yesNum = document.getElementById('yesNum');
-    const noNum = document.getElementById('noNum');
-    const stamp = document.getElementById('stamp');
-    const startOverlay = document.getElementById('startOverlay');
-    const startBtn = document.getElementById('startBtn');
-    const confetti = document.getElementById('confetti');
-    const splitPanel = document.getElementById('splitPanel');
-
-    function makeSet(n){
-      return new Set(Array.from({length:n},(_,i)=>i+1));
+    function makeInitialState(n) {
+      const count = Math.max(8, Math.floor(Number(n) || 8));
+      return {
+        n: count,
+        limit: Math.ceil(Math.log2(count)),
+        asked: 0,
+        candidates: new Set(Array.from({ length: count }, (_, i) => i + 1)),
+        selected: new Set(),
+        phase: 'setup',
+        finalCat: null,
+        finalGuess: null,
+      };
     }
 
-    function arr(set){
-      return Array.from(set).sort((a,b)=>a-b);
+    function guideText(n) {
+      const limit = Math.ceil(Math.log2(n));
+      return `상자 ${n}개: ${limit}번 물어보고 마지막에 하나를 찍어요.`;
     }
 
-    function selectedInCandidates(){
-      return arr(selected).filter(x=>candidates.has(x));
+    function normaliseInput() {
+      const n = Math.max(8, Math.floor(Number(els.boxCount.value) || 8));
+      els.boxCount.value = n;
+      els.startGuide.textContent = guideText(n);
+      return n;
     }
 
-    function splitCounts(){
-      const yes = selectedInCandidates().length;
-      const no = candidates.size - yes;
-      return {yes,no};
+    function renderBoard() {
+      els.boxes.innerHTML = '';
+      for (let i = 1; i <= state.n; i += 1) {
+        const box = document.createElement('button');
+        box.type = 'button';
+        box.className = 'box';
+        box.textContent = i;
+        box.dataset.id = String(i);
+
+        if (!state.candidates.has(i) && state.phase !== 'setup') {
+          box.classList.add('out');
+          box.disabled = true;
+        }
+        if (state.selected.has(i)) box.classList.add('selected');
+        if (state.phase === 'end' && state.finalCat === i) {
+          box.classList.remove('out');
+          box.classList.add('answer');
+          const cat = document.createElement('span');
+          cat.className = 'cat-mark';
+          cat.textContent = '🐱';
+          box.appendChild(cat);
+        }
+        if (state.phase === 'end' && state.finalGuess === i && state.finalGuess !== state.finalCat) {
+          box.classList.remove('out');
+          box.classList.add('wrong');
+        }
+
+        box.addEventListener('click', () => handleBoxClick(i));
+        els.boxes.appendChild(box);
+      }
     }
 
-    function targetPick(){
-      return Math.floor(candidates.size / 2);
+    function renderStatus() {
+      els.questionPill.textContent = `질문 ${state.asked}/${state.limit}`;
+      els.remainPill.textContent = `남은 상자 ${state.candidates.size}개`;
+      els.askBtn.disabled = state.phase !== 'ask' || state.selected.size === 0;
+      els.guessBtn.disabled = state.phase !== 'guess' || state.selected.size !== 1;
+
+      els.askControls.classList.toggle('hidden', state.phase !== 'ask');
+      els.guessControls.classList.toggle('hidden', state.phase !== 'guess');
+      els.againBtn.classList.toggle('hidden', state.phase !== 'end');
+
+      if (state.phase === 'ask') {
+        els.footerNote.textContent = '회색 상자는 이제 고르지 않아요.';
+      } else if (state.phase === 'guess') {
+        els.footerNote.textContent = '마지막에는 남은 상자 중 하나만 고를 수 있어요.';
+      } else if (state.phase === 'end') {
+        els.footerNote.textContent = '다시 하려면 아래 버튼을 눌러요.';
+      }
     }
 
-    function reset(){
-      candidates = makeSet(TOTAL);
-      selected = new Set();
-      turnsLeft = MAX_TURNS;
-      phase = 'ask';
-      finalCat = null;
-      finalGuess = null;
-      bigMsg.textContent = '상자를 골라 물어보세요.';
-      smallMsg.textContent = '처음에는 8개 중 4개를 고르면 좋아요.';
+    function setMessage(main, sub = '') {
+      els.messageBox.innerHTML = '';
+      els.messageBox.appendChild(document.createTextNode(main));
+      if (sub) {
+        const span = document.createElement('span');
+        span.className = 'sub';
+        span.textContent = sub;
+        els.messageBox.appendChild(span);
+      }
+    }
+
+    function render() {
+      renderBoard();
+      if (state.phase !== 'setup') renderStatus();
+    }
+
+    function startGame() {
+      const n = normaliseInput();
+      state = makeInitialState(n);
+      state.phase = 'ask';
+      els.setupArea.classList.add('hidden');
+      els.playArea.classList.remove('hidden');
+      setMessage('상자를 눌러 고르고 물어보세요.', '고른 상자는 주황색으로 보여요.');
       render();
     }
 
-    function render(){
-      renderBoxes();
-      renderStatus();
-      renderSplit();
-      renderSteps();
-    }
+    function handleBoxClick(id) {
+      if (state.phase === 'setup' || state.phase === 'end') return;
+      if (!state.candidates.has(id)) return;
 
-    function renderBoxes(){
-      boxesEl.innerHTML = '';
-
-      for(let i=1;i<=TOTAL;i++){
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'box';
-        btn.setAttribute('aria-label', i + '번 상자');
-
-        const isCandidate = candidates.has(i);
-        const isSelected = selected.has(i) && isCandidate;
-        const isFinalCat = finalCat === i;
-        const isWrong = finalGuess === i && finalCat !== i;
-
-        if(!isCandidate && phase !== 'done') btn.classList.add('out');
-        if(isSelected && phase === 'ask') btn.classList.add('selected');
-
-        if(phase === 'guess' && isCandidate) btn.classList.add('guessable');
-        if(phase === 'guess' && !isCandidate) btn.classList.add('out');
-
-        if(phase === 'done'){
-          if(isFinalCat) btn.classList.add('catHere');
-          else if(isWrong) btn.classList.add('wrongGuess');
-          else if(!isCandidate) btn.classList.add('out');
-          else btn.classList.add('disabled');
-        }
-
-        if((phase === 'ask' || phase === 'guess') && !isCandidate) btn.classList.add('disabled');
-
-        const emoji = isFinalCat ? '🐱' : '📦';
-        btn.innerHTML = '<span class="n">' + i + '</span><span class="emoji">' + emoji + '</span>';
-
-        btn.addEventListener('click', () => boxClick(i));
-        boxesEl.appendChild(btn);
-      }
-    }
-
-    function renderStatus(){
-      turnsEl.textContent = turnsLeft;
-      remainEl.textContent = candidates.size;
-
-      if(phase === 'ask'){
-        pickedEl.textContent = splitCounts().yes;
-        pickedLab.textContent = '고른 상자';
-      }else if(phase === 'guess'){
-        pickedEl.textContent = '콕';
-        pickedLab.textContent = '찍을 차례';
-      }else{
-        pickedEl.textContent = finalGuess ?? '-';
-        pickedLab.textContent = '찍은 상자';
-      }
-
-      const {yes,no} = splitCounts();
-      askBtn.disabled = phase !== 'ask' || yes === 0 || no === 0;
-      if(phase === 'ask') askBtn.textContent = '이 상자들 안에 있니?';
-      if(phase === 'guess') askBtn.textContent = '상자 하나를 눌러요';
-      if(phase === 'done') askBtn.textContent = '끝!';
-      hintBtn.disabled = phase !== 'ask';
-    }
-
-    function renderSplit(){
-      const {yes,no} = splitCounts();
-      const total = Math.max(1,candidates.size);
-      yesNum.textContent = yes;
-      noNum.textContent = no;
-      yesBar.style.width = (yes / total * 100) + '%';
-      noBar.style.width = (no / total * 100) + '%';
-
-      stamp.className = 'stamp';
-
-      if(phase === 'guess'){
-        splitPanel.querySelector('h2').textContent = '마지막 찍기';
-        yesNum.textContent = candidates.size;
-        noNum.textContent = '';
-        yesBar.style.width = '100%';
-        noBar.style.width = '0%';
-        stamp.classList.add(candidates.size === 1 ? 'good' : 'bad');
-        stamp.textContent = candidates.size === 1
-          ? '남은 상자가 하나예요. 이제 찍으면 찾아요.'
-          : '남은 상자가 여러 개예요. 고양이가 다른 상자에 있었다고 할 수 있어요.';
-        return;
-      }
-
-      if(phase === 'done'){
-        splitPanel.querySelector('h2').textContent = '결과';
-        yesBar.style.width = finalCat === finalGuess ? '100%' : '0%';
-        noBar.style.width = finalCat === finalGuess ? '0%' : '100%';
-        yesNum.textContent = finalCat === finalGuess ? '성공' : '';
-        noNum.textContent = finalCat === finalGuess ? '' : '실패';
-        stamp.classList.add(finalCat === finalGuess ? 'good' : 'bad');
-        stamp.textContent = finalCat === finalGuess
-          ? '상자가 하나만 남아서 고양이를 찾았어요.'
-          : '상자가 여러 개 남아서 고양이가 다른 곳에 있을 수 있었어요.';
-        return;
-      }
-
-      splitPanel.querySelector('h2').textContent = '지금 물어보면?';
-
-      if(yes === 0 || no === 0){
-        stamp.classList.add('info');
-        stamp.textContent = '상자를 조금만 골라요. 전부 고르면 물어볼 수 없어요.';
-      }else if(yes === no){
-        stamp.classList.add('good');
-        stamp.textContent = '딱 반반이에요. 좋은 질문이에요.';
-      }else{
-        stamp.classList.add('bad');
-        stamp.textContent = '고양이는 ' + Math.max(yes,no) + '개가 남는 쪽으로 숨어요.';
-      }
-    }
-
-    function renderSteps(){
-      const ids = {8:'step8',4:'step4',2:'step2',1:'step1'};
-      Object.values(ids).forEach(id=>document.getElementById(id).classList.remove('on'));
-      if(ids[candidates.size]) document.getElementById(ids[candidates.size]).classList.add('on');
-    }
-
-    function boxClick(i){
-      if(phase === 'ask'){
-        if(!candidates.has(i)) return;
-        if(selected.has(i)) selected.delete(i);
-        else selected.add(i);
-        speakForSelection();
+      if (state.phase === 'guess') {
+        state.selected.clear();
+        state.selected.add(id);
+        setMessage(`${id}번 상자로 할까요?`, '맞다고 생각하면 아래 버튼을 눌러요.');
         render();
         return;
       }
 
-      if(phase === 'guess'){
-        if(!candidates.has(i)) return;
-        makeFinalGuess(i);
+      if (state.selected.has(id)) {
+        state.selected.delete(id);
+      } else {
+        state.selected.add(id);
       }
+      if (state.selected.size === 0) {
+        setMessage('상자를 눌러 고르고 물어보세요.', '고른 상자는 주황색으로 보여요.');
+      } else {
+        setMessage(`${state.selected.size}개의 상자를 골랐어요.`, '이제 “여기 있나요?”를 눌러요.');
+      }
+      render();
     }
 
-    function speakForSelection(){
-      const {yes,no} = splitCounts();
-      if(yes === 0){
-        bigMsg.textContent = '상자를 골라 보세요.';
-        smallMsg.textContent = '남은 상자 중 몇 개를 파란색으로 만들어요.';
-      }else if(no === 0){
-        bigMsg.textContent = '전부 고르면 안 돼요.';
-        smallMsg.textContent = '고양이가 “거기 없어!”라고 말할 자리도 남겨 주세요.';
-      }else if(yes === no){
-        bigMsg.textContent = '반반! 좋아요.';
-        smallMsg.textContent = '이렇게 물으면 고양이가 어디로 숨어도 상자가 줄어요.';
-      }else{
-        const bigger = Math.max(yes,no);
-        bigMsg.textContent = '조심, 한쪽이 더 많아요.';
-        smallMsg.textContent = yes + '개와 ' + no + '개예요. 고양이는 ' + bigger + '개 쪽으로 숨어요.';
+    function askQuestion() {
+      if (state.phase !== 'ask' || state.selected.size === 0) return;
+
+      const yes = new Set();
+      const no = new Set();
+      for (const id of state.candidates) {
+        if (state.selected.has(id)) yes.add(id);
+        else no.add(id);
       }
-    }
 
-    function ask(){
-      if(phase !== 'ask') return;
-
-      const {yes,no} = splitCounts();
-      if(yes === 0 || no === 0) return;
-
-      const oldCandidates = arr(candidates);
-      const chosen = new Set(selectedInCandidates());
+      let next;
       let answer;
-
-      if(yes > no) answer = 'yes';
-      else if(no > yes) answer = 'no';
-      else answer = 'no';
-
-      if(answer === 'yes'){
-        candidates = new Set(oldCandidates.filter(x=>chosen.has(x)));
-        bigMsg.textContent = '야옹! 그 안에 있어.';
-        smallMsg.textContent = yes + '개의 상자가 남았어요.';
-      }else{
-        candidates = new Set(oldCandidates.filter(x=>!chosen.has(x)));
-        bigMsg.textContent = '야옹! 거기 없어.';
-        smallMsg.textContent = no + '개의 상자가 남았어요.';
-      }
-
-      selected.clear();
-      turnsLeft--;
-
-      if(turnsLeft === 0){
-        enterGuessMode();
-      }else{
-        const half = targetPick();
-        if(candidates.size === 1){
-          enterGuessMode();
-        }else{
-          smallMsg.textContent += ' 다음에는 ' + candidates.size + '개 중 ' + half + '개를 골라 보세요.';
+      if (yes.size > no.size) {
+        next = yes;
+        answer = '안에 있어요.';
+      } else if (no.size > yes.size) {
+        next = no;
+        answer = '거기 없어요.';
+      } else {
+        // 둘 다 똑같이 남으면 어느 쪽이어도 같은 난이도다.
+        // 아이에게는 그냥 고양이의 대답처럼 보이게 한다.
+        if (Math.random() < 0.5) {
+          next = yes;
+          answer = '안에 있어요.';
+        } else {
+          next = no;
+          answer = '거기 없어요.';
         }
       }
 
+      state.candidates = next;
+      state.selected.clear();
+      state.asked += 1;
+
+      if (state.candidates.size === 1 || state.asked >= state.limit) {
+        state.phase = 'guess';
+        setMessage(answer, '이제 마지막이에요. 남은 상자 중 하나를 눌러요.');
+      } else {
+        setMessage(answer, '남은 상자에서 다시 골라 물어보세요.');
+      }
       render();
     }
 
-    function enterGuessMode(){
-      phase = 'guess';
-      selected.clear();
-      bigMsg.textContent = '마지막! 고양이는 어디 있을까요?';
-      if(candidates.size === 1){
-        smallMsg.textContent = '남은 상자가 하나예요. 그 상자를 눌러 보세요.';
-      }else{
-        smallMsg.textContent = '남은 상자가 ' + candidates.size + '개예요. 하나를 찍어 보세요.';
+    function clearSelection() {
+      state.selected.clear();
+      if (state.phase === 'ask') {
+        setMessage('상자를 눌러 고르고 물어보세요.', '고른 상자는 주황색으로 보여요.');
+      } else if (state.phase === 'guess') {
+        setMessage('마지막으로 상자 하나를 골라요.', '남은 상자 중 하나만 누르면 돼요.');
       }
-    }
-
-    function makeFinalGuess(guess){
-      finalGuess = guess;
-      const possible = arr(candidates);
-
-      if(possible.length === 1 && possible[0] === guess){
-        finalCat = guess;
-        phase = 'done';
-        bigMsg.textContent = '찾았다! ' + guess + '번 상자!';
-        smallMsg.textContent = '반반으로 잘 몰아가서 마지막에 하나만 남았어요.';
-        burst();
-      }else{
-        const other = possible.find(x=>x !== guess);
-        finalCat = other ?? possible[0];
-        phase = 'done';
-        bigMsg.textContent = '앗, 고양이는 ' + finalCat + '번 상자에 있었어요.';
-        if(possible.includes(guess)){
-          smallMsg.textContent = '남은 상자가 여러 개라서, 고양이는 네가 찍은 곳 말고 다른 남은 상자에 있었다고 할 수 있어요.';
-        }else{
-          smallMsg.textContent = '그 상자는 이미 아닌 곳이었어요. 남은 상자 중 하나에 고양이가 있었어요.';
-        }
-      }
-
       render();
     }
 
-    function hint(){
-      if(phase !== 'ask') return;
-      selected.clear();
-      const now = arr(candidates);
-      const half = targetPick();
-      now.slice(0,half).forEach(x=>selected.add(x));
-      bigMsg.textContent = '힌트! 반만 골랐어요.';
-      smallMsg.textContent = candidates.size + '개 중 ' + half + '개를 골랐어요. 이렇게 물어보면 좋아요.';
+    function finishGuess() {
+      if (state.phase !== 'guess' || state.selected.size !== 1) return;
+      const guess = Array.from(state.selected)[0];
+      state.finalGuess = guess;
+
+      if (state.candidates.size === 1 && state.candidates.has(guess)) {
+        state.finalCat = guess;
+        state.phase = 'end';
+        setMessage('찾았어요!', `${guess}번 상자에 고양이가 있었어요.`);
+        render();
+        return;
+      }
+
+      const others = Array.from(state.candidates).filter(id => id !== guess);
+      state.finalCat = others.length > 0 ? others[0] : Array.from(state.candidates)[0];
+      state.phase = 'end';
+      setMessage('아쉬워요.', `고양이는 ${state.finalCat}번 상자에 있었어요.`);
       render();
     }
 
-    function burst(){
-      confetti.innerHTML = '';
-      const bits = ['⭐','🎉','🐾','📦','✨','💛'];
-      for(let i=0;i<46;i++){
-        const p = document.createElement('div');
-        p.className = 'piece';
-        p.textContent = bits[Math.floor(Math.random()*bits.length)];
-        p.style.left = Math.random()*100 + '%';
-        p.style.animationDelay = Math.random()*250 + 'ms';
-        p.style.transform = 'rotate(' + Math.random()*180 + 'deg)';
-        confetti.appendChild(p);
-      }
-      setTimeout(()=>{ confetti.innerHTML = ''; }, 1600);
+    function resetAll() {
+      els.setupArea.classList.remove('hidden');
+      els.playArea.classList.add('hidden');
+      state = makeInitialState(normaliseInput());
+      els.boxes.innerHTML = '';
     }
 
-    askBtn.addEventListener('click', ask);
-    resetBtn.addEventListener('click', reset);
-    hintBtn.addEventListener('click', hint);
-    startBtn.addEventListener('click', () => startOverlay.classList.add('hide'));
+    els.boxCount.addEventListener('input', normaliseInput);
+    els.minusBtn.addEventListener('click', () => {
+      els.boxCount.value = Math.max(8, (Math.floor(Number(els.boxCount.value) || 8) - 1));
+      normaliseInput();
+    });
+    els.plusBtn.addEventListener('click', () => {
+      els.boxCount.value = Math.floor(Number(els.boxCount.value) || 8) + 1;
+      normaliseInput();
+    });
+    els.startBtn.addEventListener('click', startGame);
+    els.askBtn.addEventListener('click', askQuestion);
+    els.clearBtn.addEventListener('click', clearSelection);
+    els.guessBtn.addEventListener('click', finishGuess);
+    els.againBtn.addEventListener('click', resetAll);
 
-    reset();
+    normaliseInput();
   </script>
 </body>
 </html>
