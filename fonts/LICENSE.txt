@@ -1,0 +1,6 @@
+이 폴더의 글꼴은 아래 글꼴에서 이 사이트에 쓰는 글자만 골라 담은 것입니다. SIL Open Font License 1.1 을 따릅니다.
+This is a subset of the font below, distributed under the SIL Open Font License, Version 1.1.
+
+Jua Regular
+  Copyright 2018 The BM JUA Project Authors
+  https://openfontlicense.org
